@@ -29,6 +29,14 @@ def main() -> None:
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     os.chmod(OUTPUT_PATH, 0o644)
+    # Self-check: re-read what was written and confirm it is exactly the
+    # entry that passed the gate, so a silent write failure can never
+    # ship a blank or truncated epitaph.
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise ValueError("written entry does not match the validated text")
+    print(f"wrote {len(text)} characters to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
